@@ -10,6 +10,7 @@ Everything runs locally in your browser. Your files are never uploaded.
 - GST JSON to Excel converter
 - Multi-bank PDF statement converter (SBI and others)
 - Tax PDF to Excel, PDF workspace, PDF unlocker
+- Audit Document Compiler: build one client file from a statutory checklist, attach PDFs and images, add a cover page and index, then compile and print (drafts stay in your browser)
 - Voucher maker, sticker print and other practice tools
 
 ## Why
