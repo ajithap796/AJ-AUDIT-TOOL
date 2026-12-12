@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f7a55">
 <title>AJITH Audit Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#f1f6ee; --surface:#ffffff; --ink:#12261c; --muted:#506358; --line:#d3e0d4;
@@ -141,12 +143,12 @@
     {id:'unlock',t:'PDF unlocker',             d:'Open PDFs you’re authorised to access.', href:'https://ajithap796.github.io/Unlocker/', ext_link:1, e:'🔓', s:'Ready', c:5, ext:['pdf'], extra:'<a href="Pdf%20Unlocker.html" target="_blank" rel="noopener">Use the local copy</a>'},
     {id:'ais',   t:'AIS / TIS extractor',      d:'Pick AIS or TIS and pull its PDF into Excel.', href:'tax-pdf-to-excel.html', e:'📑', s:'In progress', c:2, ext:['pdf']},
     {id:'pdfws', t:'PDF workspace',            d:'Merge, split, shrink to a target size and read scanned text.', href:'pdf-workspace.html', e:'🧰', s:'In progress', c:1, ext:['pdf']},
-    {id:'compiler', t:'Audit Document Compiler', d:'Build one client file: attach PDFs and images against a checklist, add a cover and index, then print.', href:'audit-document-compiler.html', e:'📚', s:'Ready', c:3, ext:['pdf','jpg','jpeg','png']},
     {id:'track', t:'Statement tracker',        d:'Match 2A/2B data to expenses, stock and capital goods.', planned:1, e:'🗂️', s:'Planned', c:4, ext:[]}
   ];
   const utils = [
-    {id:'sticker', t:'Sticker Print',          d:'Lay out and print clear, consistent sticker sheets.', href:'https://stickerprint-studio.lovable.app', ext_link:1, e:'🏷️', s:'Live', c:3, wide:1, ext:[]},
-    {id:'voucher', t:'HSM & Co Voucher Maker', d:'Make clean vouchers for everyday documentation.', href:'HSM%20%26%20Co%20Voucher%20Maker.html', e:'🧮', s:'Ready', c:5, wide:1, ext:[]}
+    {id:'sticker', t:'Sticker Print',          d:'Lay out and print clear, consistent sticker sheets.', href:'https://stickerprint-studio.lovable.app', ext_link:1, e:'🏷️', s:'Live', c:3, ext:[]},
+    {id:'dsc', t:'DSC Box Print Sheet', d:'Print sheet for DSC boxes.', href:'https://printing.bolt.host/', ext_link:1, e:'🖨️', s:'Live', c:1, ext:[]},
+    {id:'voucher', t:'HSM & Co Voucher Maker', d:'Make clean vouchers for everyday documentation.', href:'HSM%20%26%20Co%20Voucher%20Maker.html', e:'🧮', s:'Ready', c:5, ext:[]}
   ];
 
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
