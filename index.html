@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f7a55">
 <title>AJITH Audit Studio</title>
@@ -143,6 +144,7 @@
     {id:'unlock',t:'PDF unlocker',             d:'Open PDFs you’re authorised to access.', href:'https://ajithap796.github.io/Unlocker/', ext_link:1, e:'🔓', s:'Ready', c:5, ext:['pdf'], extra:'<a href="Pdf%20Unlocker.html" target="_blank" rel="noopener">Use the local copy</a>'},
     {id:'ais',   t:'AIS / TIS extractor',      d:'Pick AIS or TIS and pull its PDF into Excel.', href:'tax-pdf-to-excel.html', e:'📑', s:'In progress', c:2, ext:['pdf']},
     {id:'pdfws', t:'PDF workspace',            d:'Merge, split, shrink to a target size and read scanned text.', href:'pdf-workspace.html', e:'🧰', s:'In progress', c:1, ext:['pdf']},
+    {id:'compiler', t:'Audit Document Compiler', d:'Build one client file: attach PDFs and images against a checklist, add a cover and index, then print.', href:'audit-document-compiler.html', e:'📚', s:'Ready', c:3, ext:['pdf','jpg','jpeg','png']},
     {id:'track', t:'Statement tracker',        d:'Match 2A/2B data to expenses, stock and capital goods.', planned:1, e:'🗂️', s:'Planned', c:4, ext:[]}
   ];
   const utils = [
