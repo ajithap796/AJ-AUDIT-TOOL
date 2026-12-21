@@ -1,3 +1,74 @@
+AJ-AUDIT-TOOL - batch 2: new design, PDF workspace hardening, GST Portal Downloader (21 Dec 2026)
+
+NEW LOOK
+  New dashboard (index.html) and rebuilt pages for 2A/2B consolidator, AIS/TIS
+  extractor and PDF workspace. Same fonts, colours and layout across them
+  (Bricolage Grotesque and DM Sans from Google Fonts, light and dark mode).
+  Tool logic was copied over, not rewritten. Excel output is unchanged.
+
+NAVIGATION
+  - Every dashboard card opens its tool in a new tab.
+  - Every tool has a "Back to Audit Studio" button. Rebuilt pages have it in
+    the header; SBI.html, Pdf Unlocker.html, HSM & Co Voucher Maker.html and
+    audit-document-compiler.html have a floating button at the bottom left.
+
+WHAT CHANGED IN EACH TOOL
+  1. gst-2a-2b-consolidator.html
+     - Type and period are worked out from the file's Read me and sheet names
+       when the file name does not say. Dropdowns appear only if that fails.
+     - One workbook per client GSTIN, so two clients are never mixed.
+     - Warns about duplicate periods and name-versus-file mismatches.
+     - File names are escaped before display (old version did not).
+  2. tax-pdf-to-excel.html
+     - AIS or TIS is detected from page 1 of each PDF, with an override
+       dropdown per file. Mixed batches work.
+  3. pdf-workspace.html
+     - pdf-lib, jszip, jspdf, pdf.js and the OCR engine with English data are
+       now local in vendor/. Nothing loads from jsDelivr any more.
+     - Added a Content-Security-Policy. connect-src is 'self' (not 'none')
+       because OCR loads its own engine and language file from vendor/.
+     - File names are escaped before display.
+  4. Pdf Unlocker.html: already hardened earlier (CSP, local pdf.js). Only the
+     back button was added.
+
+NEW
+  - gst-portal-downloader.html: guide page, plus the downloadable Python
+    script and a Windows one-click runner. The script runs on the user's PC,
+    visits only the GST portal and never reads credentials. The page itself
+    makes no network requests (connect-src 'none').
+  - Dashboard cards: Audit Document Compiler, GST Portal Downloader and DSC
+    Box Print Sheet (hosted at printing.bolt.host, outside this repo).
+
+DASHBOARD SECURITY
+  index.html has a CSP again (connect-src 'none'). Google Fonts is allowed for
+  fonts only.
+
+PAGES WITH A NO-NETWORK CSP (connect-src 'none')
+  index.html, Bank statement.html, gst-2a-2b-consolidator.html,
+  tax-pdf-to-excel.html, json-to-excel.html, HSM & Co Voucher Maker.html,
+  gst-portal-downloader.html
+  Own-files-only CSP (connect-src 'self'): pdf-workspace.html, Pdf Unlocker.html
+
+STILL TO DO
+  - SBI.html, SBI - Copy.html and Not SBI.html load libraries from outside CDNs
+    and have no CSP. They handle bank statements, so this is the most important
+    gap. Bundle the libraries into vendor/ and add the same CSP.
+  - GST 2A Splitter.html and StickerPrint.html: no CSP, a few outside CDN
+    references.
+  - audit-document-compiler.html: no outside scripts and no network calls, but
+    no CSP yet.
+  - Still to restyle: SBI.html, HSM & Co Voucher Maker.html, and the pages above.
+  - Tools hosted in other repos or sites are not covered here: GST
+    reconciliation, JSON to Excel and the online Unlocker (github.io), Sticker
+    Print (lovable.app) and DSC Box Print Sheet (bolt.host).
+  - xlsx 0.18.5 kept. Known issues are fixed only in SheetJS 0.20.x, which is
+    not on npm. Risk is low for your own files.
+  - GST Portal Downloader script is untested against the live portal by the
+    author of this change. If the portal changes a button, the script pauses
+    and asks for help.
+
+----------------------------------------------------------------------
+
 AJ-AUDIT-TOOL hardening - batch 1 (22 Nov 2026)
 
 WHAT CHANGED (5 tools)
@@ -14,10 +85,3 @@ WHAT CHANGED (5 tools)
 4. tax-pdf-to-excel: pdf.js was loaded from the CDN; now local (4.10.38).
    Its font link pointed to a version that does not exist (5.2.7), so it was
    already falling back to Georgia. Link removed, look unchanged.
-
-NOT CHANGED / STILL TO DO
-  - xlsx 0.18.5 kept (same version as before). Known issues are fixed only in
-    SheetJS 0.20.x, which is not on npm. Risk is low for your own files.
-  - Not touched yet: SBI.html, Not SBI.html, Pdf Unlocker.html,
-    GST 2A Splitter.html, StickerPrint.html, pdf-workspace.html.
-  - Google Fonts is still allowed (fonts only).

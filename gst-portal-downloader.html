@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GST Portal Downloader | AJITH Audit Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f6ee;--surface:#fff;--ink:#12261c;--muted:#506358;--line:#d3e0d4;--green:#1f7a55;--on-green:#fff;--focus:#1a5fd0;--hero:#c3ecc0;--warn:#7a4300;--warn-bg:#ffe8c2;--tip:#0f4a63;--tip-bg:#d3ecf6;--ok:#1f7a55;--display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme="dark"]{--bg:#0d1a13;--surface:#15271e;--ink:#eaf4ec;--muted:#a3b8aa;--line:#27402f;--green:#5fd39b;--on-green:#0d1a13;--focus:#8ab8ff;--hero:#245128;--warn:#ffd28a;--warn-bg:#4a3510;--tip:#a9dcf2;--tip-bg:#16475f;--ok:#5fd39b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+[hidden]{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding:20px clamp(16px,4vw,32px) 64px}
+.back{display:inline-block;padding:9px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;text-decoration:none}
+.back:hover{border-color:var(--green)}
+.hero{margin-top:18px;padding:clamp(22px,4vw,34px);border-radius:28px;background:var(--hero)}
+h1{margin:0 0 8px;font:800 clamp(26px,3.6vw,34px)/1.1 var(--display);letter-spacing:-.03em}
+.hero p{margin:0 0 16px;max-width:60ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:5px 14px;border-radius:999px;background:var(--surface);font-weight:700;font-size:14px}
+.pill::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--ok)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.btn{padding:12px 22px;border:0;border-radius:999px;background:var(--green);color:var(--on-green);font:700 15px var(--body);cursor:pointer}
+.btn.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.06)}
+.drawer{margin-top:14px;border-radius:20px;background:#0f1d16;color:#e6f3ea;overflow:hidden}
+.drawer pre{margin:0;padding:18px 20px;max-height:420px;overflow:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+h2{margin:36px 0 6px;font:800 22px/1.2 var(--display);letter-spacing:-.02em}
+.lead{margin:0 0 14px;color:var(--muted)}
+.prog{position:sticky;top:0;z-index:5;padding:12px 0;background:var(--bg)}
+.prog-top{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:6px}
+.track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.fill{height:100%;width:0;background:var(--green);border-radius:999px;transition:width .35s}
+.step{display:grid;grid-template-columns:44px 1fr;gap:4px 16px;margin-bottom:14px;padding:20px;border-radius:24px;background:var(--surface);border:2px solid transparent}
+.step.done{border-color:var(--green)}
+.num{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--hero);font:800 18px var(--display)}
+.step.done .num{background:var(--green);color:var(--on-green)}
+.step h3{margin:0;font:800 19px/1.25 var(--display);letter-spacing:-.01em}
+.body{grid-column:2}
+.body p,.body ul,.body ol{margin:8px 0}
+.body ul,.body ol{padding-left:20px}.body li{margin:4px 0}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:8px 8px 8px 16px;border-radius:14px;background:#0f1d16;color:#e6f3ea}
+.cmd code{font:14px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;white-space:nowrap}
+.copy{flex:none;min-width:88px;padding:7px 12px;border:0;border-radius:10px;background:#274a39;color:#e6f3ea;font:700 13px var(--body);cursor:pointer}
+.copy.ok{background:#1f7a55;color:#fff}
+.call{margin:10px 0;padding:12px 16px;border-radius:14px;font-size:15px}
+.call b{margin-right:6px}
+.call.warn{background:var(--warn-bg);color:var(--warn)}
+.call.tip{background:var(--tip-bg);color:var(--tip)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.skip{margin-top:6px;padding:8px 16px;border:1.5px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:700 14px var(--body);cursor:pointer}
+details.fix{margin-bottom:10px;border-radius:18px;background:var(--surface)}
+details.fix summary{padding:16px 20px;font-weight:700;cursor:pointer}
+details.fix div{padding:0 20px 16px}
+kbd{padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);font:600 13px var(--body)}
+.fine{margin-top:28px;color:var(--muted);font-size:14px}
+@media(max-width:560px){.step{grid-template-columns:1fr}.body{grid-column:1}.num{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<a class="back" href="index.html">Back to Audit Studio</a>
+
+<section class="hero">
+<h1>GST Portal Auto-Downloader</h1>
+<p>Runs 100% locally on your PC. Your GST login and client data never leave your computer.</p>
+<div class="pills"><span class="pill">GSTR-1</span><span class="pill">GSTR-2A</span><span class="pill">GSTR-2B</span><span class="pill">GSTR-3B</span></div>
+<div class="bar">
+<button class="btn" id="dlPy">Download Script (gst_downloader_full.py)</button>
+<button class="btn" id="dlBat">Download 1-Click Runner (Run_GST_Downloader.bat)</button>
+<button class="btn alt" id="copyCode">Copy Code</button>
+<button class="btn alt" id="toggleSrc" aria-expanded="false" aria-controls="drawer">View Source Code</button>
+</div>
+<div class="drawer" id="drawer" hidden><pre id="srcView" tabindex="0"></pre></div>
+</section>
+
+<div class="prog" aria-live="polite"><div class="prog-top"><span id="progText">0 of 6 steps done</span><span id="progPct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+
+<h2>Follow these 6 steps</h2>
+<p class="lead">Tick each step when you finish it. Your progress is remembered on this browser.</p>
+
+<section class="step" data-n="1"><div class="num">1</div><h3>Open Command Prompt</h3><div class="body">
+<ul><li>Press the <kbd>Windows</kbd> key on your keyboard.</li><li>Type <code>cmd</code> and press <kbd>Enter</kbd>. A black box (Command Prompt) will open.</li></ul>
+<label class="chk"><input type="checkbox"> Done</label></div></section>
+
+<section class="step" data-n="2"><div class="num">2</div><h3>Check if Python is already installed</h3><div class="body">
+<p>Copy and paste this command into the black box and press <kbd>Enter</kbd>:</p>
+<div class="cmd"><code>python --version</code><button class="copy" data-copy="python --version">Copy</button></div>
+<ul><li><b>If you see a version number</b> (like <code>Python 3.12.4</code>): great, Python is ready. <b>Skip directly to Step 4.</b></li><li><b>If it says “not recognized”</b>: go to Step 3.</li></ul>
+<button class="skip" id="skipTo4">Python is ready, skip to Step 4</button>
+<label class="chk"><input type="checkbox"> Done</label></div></section>
+
+<section class="step" data-n="3"><div class="num">3</div><h3>Install Python (only if Step 2 failed)</h3><div class="body">
+<ul><li>Go to <code>python.org/downloads</code> and download the latest <b>Python 3</b> installer.</li><li>Open the downloaded file.</li></ul>
+<div class="call warn"><b>Critical</b> On the very first screen, tick the checkbox at the bottom that says “Add python.exe to PATH”, then click <b>Install Now</b>.</div>
+<ul><li>Once finished, <b>close</b> the black Command Prompt window and open a fresh one (Windows key, then <code>cmd</code>, then <kbd>Enter</kbd>).</li><li>Run <code>python --version</code> again. If it shows a version number, you’re good.</li></ul>
+<div class="call tip"><b>Pro tip</b> If it still says “not recognized”, run the installer again and make sure the PATH box is ticked.</div>
+<label class="chk"><input type="checkbox"> Done (or skipped)</label></div></section>
+
+<section class="step" data-n="4"><div class="num">4</div><h3>Install the auto-browser engine (one-time setup)</h3><div class="body">
+<p>Run these two commands one by one in the black box. Always use <code>python -m</code>, not bare <code>playwright</code>.</p>
+<div class="cmd"><code>python -m pip install playwright</code><button class="copy" data-copy="python -m pip install playwright">Copy</button></div>
+<div class="cmd"><code>python -m playwright install chromium</code><button class="copy" data-copy="python -m playwright install chromium">Copy</button></div>
+<div class="call warn"><b>Wait</b> The second command downloads about 150 MB (a clean browser for the tool). Wait until the cursor returns before closing the window.</div>
+<div class="call tip"><b>Pro tip</b> You never have to repeat Steps 1 to 4 again.</div>
+<label class="chk"><input type="checkbox"> Done</label></div></section>
+
+<section class="step" data-n="5"><div class="num">5</div><h3>Save the script to a folder</h3><div class="body">
+<ul><li>Create a simple folder on your PC, for example <code>C:\GST</code>.</li><li>Click <b>Download Script (gst_downloader_full.py)</b> above and move the file into <code>C:\GST</code>. You can also copy it from another PC by USB, email or cloud drive.</li><li><i>Optional easy mode:</i> also download <code>Run_GST_Downloader.bat</code> and place it in the same <code>C:\GST</code> folder.</li></ul>
+<label class="chk"><input type="checkbox"> Done</label></div></section>
+
+<section class="step" data-n="6"><div class="num">6</div><h3>Run and download your GST returns</h3><div class="body">
+<ul><li><b>Easy way:</b> double-click <code>Run_GST_Downloader.bat</code> inside your <code>C:\GST</code> folder.</li><li><b>Manual way:</b> open <code>C:\GST</code> in File Explorer, click the <b>address bar</b> at the top, type <code>cmd</code> and press <kbd>Enter</kbd>. Then run:</li></ul>
+<div class="cmd"><code>python gst_downloader_full.py</code><button class="copy" data-copy="python gst_downloader_full.py">Copy</button></div>
+<ol><li><b>Answer the quick questions</b> in the black box: client name, financial year (FY), months, returns, QRMP status and download folder.</li><li>A browser window opens automatically. <b>Log in to the GST Portal yourself</b> (username, password and CAPTCHA).</li><li>Go to the <b>Returns Dashboard</b> and wait until the page <b>fully loads</b>.</li><li>Switch back to the black Command Prompt box and press <kbd>Enter</kbd>.</li></ol>
+<div class="call warn"><b>Hands off!</b> Do not click or touch the browser while it downloads.</div>
+<div class="call tip"><b>Pro tip</b> If the script pauses and asks for help, complete that one step by hand in the browser, then press <kbd>Enter</kbd> in the black box to continue. GSTR-1 JSON and GSTR-2A are requested first and collected at the end, because the portal takes about 20 minutes to prepare them. Everything is logged to <code>download_log.csv</code> in your save folder.</div>
+<label class="chk"><input type="checkbox"> Done</label></div></section>
+
+<h2>Troubleshooting: stuck?</h2>
+<p class="lead">Open the one that matches what you see.</p>
+<details class="fix"><summary>It says “python is not recognized”</summary><div>
+<p>This only means Windows can’t find Python yet. Try these in order:</p>
+<ol><li><b>Just installed Python?</b> Close the black window and open a new one (Windows key, type <code>cmd</code>, press <kbd>Enter</kbd>). Old windows don’t notice new installs.</li><li>Run this again:</li></ol>
+<div class="cmd"><code>python --version</code><button class="copy" data-copy="python --version">Copy</button></div>
+<p>Still “not recognized”? Python was probably installed without the PATH box ticked. See the next question.</p></div></details>
+<details class="fix"><summary>I forgot to tick “Add python.exe to PATH”</summary><div>
+<p>No problem, you only need to run the installer again:</p>
+<ol><li>Open the Python installer you downloaded.</li><li>Tick <b>“Add python.exe to PATH”</b> at the bottom of the first screen, then click <b>Install Now</b>.</li><li>If it shows <b>Modify</b>, <b>Repair</b> or <b>Uninstall</b> instead, choose <b>Modify</b>, click Next, and tick <b>“Add Python to environment variables”</b> before you install.</li><li>Close every black window, open a fresh one, and run <code>python --version</code>.</li></ol>
+<div class="call tip"><b>Pro tip</b> Still stuck? Uninstall Python from Windows Settings, then install it again with the PATH box ticked.</div></div></details>
+<details class="fix"><summary>The script paused and is asking for help</summary><div>
+<p>This is normal. It means the GST portal changed something and the script couldn’t find a button. It won’t break anything.</p>
+<ol><li>Read the black box. It tells you which step it couldn’t do.</li><li>Do that one step by hand in the browser window. Downloads are saved automatically.</li><li>Go back to the black box and press <kbd>Enter</kbd> to continue. To skip that item instead, type <code>s</code> and press <kbd>Enter</kbd>.</li></ol>
+<div class="call warn"><b>Careful</b> Don’t close the browser or the black box while it is running.</div>
+<p>At the end, open <code>download_log.csv</code> in your save folder and look for lines marked <code>missing</code>, <code>skipped</code>, <code>not_ready</code> or <code>queued</code>.</p></div></details>
+<details class="fix"><summary>Nothing is happening. Is it frozen?</summary><div>
+<p>Probably not. GSTR-1 JSON and GSTR-2A take the portal about 20 minutes to prepare. The script requests them first, finishes the other downloads, then comes back for them. If they’re not ready, it waits 3 minutes and tries again, for about 24 minutes in total.</p>
+<p>Leave the window open and your PC awake. If it asks you something, see the question above.</p></div></details>
+
+<p class="fine">The script uses only Python’s standard library and Playwright, and visits only the GST portal. Click “View Source Code” to read every line before you run it. Use it only for returns you are authorised to access.</p>
+</div>
+
+<script type="text/plain" id="py-src">"""
+GST Portal bulk downloader - FULL version (one client at a time, manual login).
+
+At start it asks: client, financial year, months, what to fetch, QRMP, mode, save folder.
+Run:  python gst_downloader_full.py
+
+Two-phase workflow (per run):
+  Phase 1, for each month:
+     a) REQUEST generation of GSTR-1 JSON and GSTR-2A Excel (the portal takes ~20 min)
+     b) DOWNLOAD GSTR-1 PDF, GSTR-2B Excel, GSTR-3B right away
+  Phase 2, after all months:
+     go back month by month and DOWNLOAD the GSTR-1 JSON and GSTR-2A Excel that were
+     requested in phase 1. Items not ready yet are retried every RETRY_WAIT_MIN minutes.
+
+You log in yourself (user ID, password, CAPTCHA, OTP). The script never touches credentials.
+If a button is not found the script PAUSES: do the step by hand in the browser
+(downloads are auto-saved), then press ENTER (or type s + ENTER to skip).
+Everything is logged to download_log.csv in the save folder.
+
+Setup once:  python -m pip install playwright   then   python -m playwright install chromium
+"""
+
+import csv
+import re
+from datetime import datetime
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+# ---------------------------------------------------------------- fixed settings
+RETRY_WAIT_MIN = 3   # minutes to wait between phase-2 retries
+MAX_ROUNDS = 8       # phase-2 tries (3 min x 8 = about 24 min of waiting)
+
+QUARTER_NO = {
+    "April": 1, "May": 1, "June": 1,
+    "July": 2, "August": 2, "September": 2,
+    "October": 3, "November": 3, "December": 3,
+    "January": 4, "February": 4, "March": 4,
+}
+ALL_MONTHS = ["April", "May", "June", "July", "August", "September",
+              "October", "November", "December", "January", "February", "March"]
+QUARTER_END_MONTHS = {"June", "September", "December", "March"}
+
+DASHBOARD_URL = "https://return.gst.gov.in/returns/auth/dashboard"
+
+# menu steps -> what they do
+STEP_NAMES = ["GSTR-1 PDF", "GSTR-1 JSON", "GSTR-2A", "GSTR-2B", "GSTR-3B"]
+STEP_HELP = {
+    "GSTR-1 PDF": "GSTR-1 PDF",
+    "GSTR-1 JSON": "GSTR-1 JSON (requested first, downloaded later)",
+    "GSTR-2A": "GSTR-2A Excel (requested first, downloaded later)",
+    "GSTR-2B": "GSTR-2B Excel",
+    "GSTR-3B": "GSTR-3B",
+}
+
+# filled in by configure()
+CLIENT_NAME = ""
+FINANCIAL_YEAR = ""
+MONTHS = []
+RUN_RETURNS = []
+QRMP = False
+MODE = 1  # 1 = full, 2 = collect only
+BASE_DOWNLOAD_DIR = Path()
+
+pending = []   # downloads captured by the listener, saved by collect()
+FOLDERS = {}
+CURRENT_MONTH = ""
+CURRENT_STEP = ""
+
+
+# ---------------------------------------------------------------- prompts
+def fy_choices(n=5):
+    now = datetime.now()
+    start = now.year if now.month >= 4 else now.year - 1
+    return [f"{y}-{str(y + 1)[2:]}" for y in range(start, start - n, -1)]
+
+
+def parse_months(text: str):
+    """all | q1..q4 | names/numbers | ranges (apr-jun). Returns months in FY order."""
+    text = text.strip().lower()
+    if text in ("", "all"):
+        return list(ALL_MONTHS)
+    by_prefix = {m[:3].lower(): m for m in ALL_MONTHS}
+    by_number = {1: "January", 2: "February", 3: "March", 4: "April", 5: "May", 6: "June",
+                 7: "July", 8: "August", 9: "September", 10: "October",
+                 11: "November", 12: "December"}
+
+    def one(tok):
+        tok = tok.strip()
+        if tok.isdigit() and int(tok) in by_number:
+            return by_number[int(tok)]
+        return by_prefix.get(tok[:3])
+
+    chosen = set()
+    for tok in text.replace(" ", "").split(","):
+        if re.fullmatch(r"q[1-4]", tok):
+            q = int(tok[1])
+            chosen.update(m for m in ALL_MONTHS if QUARTER_NO[m] == q)
+        elif "-" in tok:
+            a, b = (one(x) for x in tok.split("-", 1))
+            if a and b:
+                i, j = ALL_MONTHS.index(a), ALL_MONTHS.index(b)
+                chosen.update(ALL_MONTHS[i:j + 1])
+        else:
+            m = one(tok)
+            if m:
+                chosen.add(m)
+    return [m for m in ALL_MONTHS if m in chosen]
+
+
+def ask_folder(default: Path) -> Path:
+    typed = input(f"Save folder? ENTER for default\n  [{default}]\n> ").strip().strip('"')
+    return Path(typed) if typed else default
+
+
+def configure():
+    global CLIENT_NAME, FINANCIAL_YEAR, MONTHS, RUN_RETURNS, QRMP, MODE, BASE_DOWNLOAD_DIR
+
+    fys = fy_choices()
+    ans = {"client": "Client", "fy": fys[1], "months": list(ALL_MONTHS),
+           "fetch": list(STEP_NAMES), "qrmp": False, "mode": 1, "folder": None}
+
+    def default_folder():
+        return Path.home() / "Desktop" / "GST_Downloads" / f"{ans['client']}_{ans['fy']}"
+
+    def q_client():
+        ans["client"] = input("Client name (used in folder name): ").strip() or ans["client"]
+
+    def q_fy():
+        print("\nFinancial year:")
+        for i, fy in enumerate(fys, 1):
+            print(f"  {i}. {fy}")
+        pick = input("Choose number, or type e.g. 2023-24 [2 = last completed FY]: ").strip()
+        if pick.isdigit() and 1 <= int(pick) <= len(fys):
+            ans["fy"] = fys[int(pick) - 1]
+        elif re.fullmatch(r"\d{4}-\d{2}", pick):
+            ans["fy"] = pick
+        else:
+            ans["fy"] = fys[1]
+
+    def q_months():
+        print("\nMonths: all | q1 q2 q3 q4 | apr,may,jun | apr-jun | 4,5,6 (calendar numbers)")
+        while True:
+            months = parse_months(input("Months [all]: "))
+            if months:
+                ans["months"] = months
+                return
+            print("  Could not read that. Try again.")
+
+    def q_fetch():
+        print("\nWhat to fetch:")
+        for i, name in enumerate(STEP_NAMES, 1):
+            print(f"  {i} = {STEP_HELP[name]}")
+        pick = input("Choose e.g. 1,2,5 [all]: ").replace(" ", "")
+        chosen = [STEP_NAMES[int(c) - 1] for c in pick.split(",")
+                  if c.isdigit() and 1 <= int(c) <= len(STEP_NAMES)]
+        ans["fetch"] = chosen or list(STEP_NAMES)
+
+    def q_qrmp():
+        ans["qrmp"] = input("\nQuarterly filer (QRMP)? GSTR-1 and 3B only for quarter-end months [n]: "
+                            ).strip().lower().startswith("y")
+
+    def q_mode():
+        print("\nMode:")
+        print("  1 = Full: request JSON/2A, download the rest, then collect the generated files")
+        print("  2 = Collect only: download GSTR-1 JSON / GSTR-2A Excel requested in an earlier run")
+        ans["mode"] = 2 if input("Mode [1]: ").strip() == "2" else 1
+
+    def q_folder():
+        ans["folder"] = None
+        typed = input(f"\nSave folder? ENTER for default\n  [{default_folder()}]\n> ").strip().strip('"')
+        if typed:
+            ans["folder"] = Path(typed)
+
+    questions = [
+        ("Client name", q_client, lambda: ans["client"]),
+        ("Financial year", q_fy, lambda: ans["fy"]),
+        ("Months", q_months, lambda: ", ".join(ans["months"])),
+        ("Fetch", q_fetch, lambda: ", ".join(ans["fetch"])),
+        ("Quarterly filer (QRMP)", q_qrmp, lambda: "yes" if ans["qrmp"] else "no"),
+        ("Mode", q_mode, lambda: "Full" if ans["mode"] == 1 else "Collect only"),
+        ("Save folder", q_folder, lambda: str(ans["folder"] or default_folder())),
+    ]
+
+    for _name, ask, _show in questions:
+        ask()
+
+    while True:
+        print("\n" + "=" * 60)
+        for i, (name, _ask, show) in enumerate(questions, 1):
+            print(f" {i}. {name:<24}: {show()}")
+        print("=" * 60)
+        pick = input("ENTER = start | number 1-7 = change that answer | q = quit: ").strip().lower()
+        if pick == "":
+            break
+        if pick == "q":
+            raise SystemExit("Cancelled.")
+        if pick.isdigit() and 1 <= int(pick) <= len(questions):
+            questions[int(pick) - 1][1]()
+
+    CLIENT_NAME, FINANCIAL_YEAR = ans["client"], ans["fy"]
+    MONTHS, QRMP, MODE = ans["months"], ans["qrmp"], ans["mode"]
+    RUN_RETURNS = ans["fetch"]
+    if MODE == 2:
+        RUN_RETURNS = [s for s in RUN_RETURNS if s in COLLECT_STEPS] or list(COLLECT_STEPS)
+    BASE_DOWNLOAD_DIR = ans["folder"] or default_folder()
+
+
+
+def setup_folders(base: Path):
+    folders = {}
+    for ret in ["GSTR-1", "GSTR-2A", "GSTR-2B", "GSTR-3B"]:
+        p = base / ret
+        p.mkdir(parents=True, exist_ok=True)
+        folders[ret] = p
+    json_dir = folders["GSTR-1"] / "JSON"   # GSTR-1 JSON files live in GSTR-1/JSON
+    json_dir.mkdir(parents=True, exist_ok=True)
+    folders["GSTR-1 JSON"] = json_dir
+    return folders
+
+
+def base_ret(step: str) -> str:
+    """'GSTR-1 JSON' -> 'GSTR-1'."""
+    return step.split(" ")[0]
+
+
+# ---------------------------------------------------------------- saving downloads
+def route_ret(filename: str, default_ret: str) -> str:
+    """Which return a downloaded file belongs to, judged by its file name."""
+    m = re.search(r"GSTR[-_ ]?(1|2A|2B|3B)", filename, re.I)
+    return f"GSTR-{m.group(1).upper()}" if m else default_ret
+
+
+def collect(default_ret: str):
+    """Save every captured download, filing each by the return named in its file name.
+    Returns {return: [saved file names]}."""
+    saved = {}
+    while pending:
+        dl = pending.pop(0)
+        name = dl.suggested_filename
+        ret = route_ret(name, default_ret)
+        prefix = f"{ret.replace('-', '')}_{FINANCIAL_YEAR}_{CURRENT_MONTH}"
+        ext = Path(name).suffix.lower()
+        # the portal delivers GSTR-1 JSON as a .zip (a plain .json is handled the same way)
+        is_json = ret == "GSTR-1" and ext in (".zip", ".json")
+        folder = FOLDERS["GSTR-1 JSON"] if (ret == "GSTR-1" and is_json) else FOLDERS[ret]
+        dest = folder / f"{prefix}_{name}"
+        n = 1
+        while dest.exists():
+            dest = folder / f"{prefix}_{n}_{name}"
+            n += 1
+        dl.save_as(dest)
+        print(f"   [SAVED] {folder.relative_to(BASE_DOWNLOAD_DIR)}/{dest.name}")
+        saved.setdefault(ret, []).append(dest.name)
+    return saved
+
+
+def wait_dl(page, seconds: int, before: int = 0) -> bool:
+    """Wait until a NEW download (beyond `before` already captured) arrives."""
+    for _ in range(seconds * 2):
+        if len(pending) > before:
+            page.wait_for_timeout(1000)  # let a second file (if any) arrive
+            return True
+        page.wait_for_timeout(500)
+    return False
+
+
+# ---------------------------------------------------------------- page helpers
+def click_text(scope, pattern: str, timeout: int = 3000) -> bool:
+    """Click first visible button/link/text matching regex pattern."""
+    rx = re.compile(pattern, re.I)
+    candidates = [
+        scope.get_by_role("button", name=rx),
+        scope.get_by_role("link", name=rx),
+        scope.get_by_text(rx),
+    ]
+    for loc in candidates:
+        try:
+            first = loc.first
+            first.wait_for(state="visible", timeout=timeout)
+            first.click()
+            return True
+        except Exception:
+            continue
+    return False
+
+
+_LOW, _UP = "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+_ONE_DL = (f"xpath=ancestor::*[count(.//button[contains(translate(normalize-space(.),"
+           f"'{_LOW}','{_UP}'),'DOWNLOAD')])=1][1]")
+
+
+def card(page, title_pattern: str, position: int = -1, wait: int = 8):
+    """Return the card container around a return's heading.
+    A card = nearest ancestor that holds exactly ONE DOWNLOAD button.
+    Fallback (if the heading text never shows up): the position-th DOWNLOAD button on the
+    dashboard (order: GSTR-1, GSTR-2B, GSTR-3B, GSTR-2A)."""
+    rx = re.compile(title_pattern, re.I)
+    for _attempt in range(wait):
+        for el in page.get_by_text(rx).all():
+            try:
+                if not el.is_visible():
+                    continue
+                loc = el.locator(_ONE_DL)
+                if loc.count():
+                    return loc
+            except Exception:
+                continue
+        page.wait_for_timeout(1000)
+    if position >= 0:
+        dl_btns = [b for b in page.locator("button").filter(has_text=re.compile("download", re.I)).all()
+                   if b.is_visible()]
+        if len(dl_btns) > position:
+            print(f"   [WARN] Heading '{title_pattern}' not found; using DOWNLOAD button #{position + 1}")
+            return dl_btns[position].locator(_ONE_DL)
+    raise RuntimeError(f"Card '{title_pattern}' not found on screen")
+
+
+def pick_select(page, option_text: str):
+    """Fallback: find the <select> that has an option containing option_text."""
+    for sel in page.locator("select").all():
+        try:
+            opt = sel.locator("option").filter(has_text=option_text).first
+            if opt.count():
+                return sel, opt
+        except Exception:
+            continue
+    return None, None
+
+
+def set_select(page, names, text: str, exact: bool = False, wait: int = 8,
+               fallback_index=None, group: int = 0) -> bool:
+    """Pick an option in a dropdown, by select name first, then by option text.
+    Waits (up to `wait` seconds) for the dropdown and its options to finish loading.
+    The portal sometimes gives options a blank or 'undefined' label. Then pick by
+    position: fallback_index = position inside the group of `group` real options
+    (months of a quarter = 3, quarters = 4), counted from the end of the list."""
+    pattern = re.compile(rf"^\s*{re.escape(text)}\s*$", re.I)
+    last_opts = None
+    for _attempt in range(wait):
+        sel = None
+        for nm in names:
+            loc = page.locator(f"select[name='{nm}']").first
+            if loc.count():
+                sel = loc
+                break
+        if sel is None:
+            sel, _o = pick_select(page, text)
+        if sel is not None:
+            opts = sel.locator("option")
+            texts = [o.inner_text().strip() for o in opts.all()]
+            last_opts = texts
+            hit = [i for i, x in enumerate(texts)
+                   if (pattern.search(x) if exact else text in x)]
+            if hit:
+                sel.select_option(index=hit[0])
+                page.wait_for_timeout(1200)
+                return True
+            if fallback_index is not None and group:
+                real = [i for i, x in enumerate(texts) if not re.match(r"^[-\s]*select", x, re.I)]
+                broken = any(x == "" or x.lower() == "undefined" for x in texts)
+                if broken and len(real) >= group:
+                    pos = real[-group:][fallback_index]
+                    print(f"   [INFO] '{text}' label missing in dropdown {texts}; "
+                          f"picking option #{fallback_index + 1} of {group}.")
+                    sel.select_option(index=pos)
+                    page.wait_for_timeout(1200)
+                    return True
+        page.wait_for_timeout(1000)
+    if last_opts is None:
+        print(f"   [WARN] No dropdown found for '{text}'")
+    else:
+        print(f"   [WARN] Option '{text}' not in dropdown. Available: {last_opts}")
+    return False
+
+
+def page_messages(page):
+    """Visible portal messages/alerts (short list of strings)."""
+    try:
+        return page.evaluate(r"""() => {
+          const vis = e => e.offsetParent !== null;
+          const sel = '.alert, [role=alert], .msg, .message, .modal-body, .text-danger, .text-success, .err';
+          const out = [];
+          document.querySelectorAll(sel).forEach(e => {
+            const t = (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 140);
+            if (t && vis(e) && !out.includes(t)) out.push(t);
+          });
+          return out.slice(0, 5);
+        }""")
+    except Exception:
+        return []
+
+
+def describe_page(page, note: str = ""):
+    """Print visible button/link labels (labels only) so patterns can be fixed."""
+    try:
+        labels = page.evaluate(r"""() => {
+          const vis = e => e.offsetParent !== null;
+          const clean = t => (t || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+          const b = Array.from(document.querySelectorAll('button, input[type=button], input[type=submit]'))
+            .filter(vis).map(e => clean(e.innerText || e.value)).filter(Boolean);
+          const a = Array.from(document.querySelectorAll('a')).filter(vis)
+            .map(e => clean(e.innerText)).filter(t => /download|view|generate|click here|pdf|json|excel/i.test(t));
+          return {b: b, a: a};
+        }""")
+        line = f"buttons={labels['b'][:30]} links={labels['a'][:20]} messages={page_messages(page)}"
+        print(f"   [SCREEN LABELS] {line}")
+        with open(BASE_DOWNLOAD_DIR / "debug_labels.txt", "a", encoding="utf-8") as f:
+            f.write(f"{datetime.now().isoformat(timespec='seconds')} | {note} | {line}\n")
+    except Exception as e:
+        print(f"   [WARN] Could not read screen labels: {str(e)[:80]}")
+
+
+def pause(msg: str, page=None, note: str = "") -> bool:
+    """Returns True if the user asked to skip."""
+    print(f"\n   [PAUSED] {msg}")
+    if page is not None:
+        describe_page(page, note or msg)
+    print("   Do it by hand in the browser. Downloads you trigger are saved automatically.")
+    ans = input("   Press ENTER when done (or type s + ENTER to skip): ").strip().lower()
+    return ans == "s"
+
+
+def on_dashboard(page) -> bool:
+    try:
+        return page.locator("button.srchbtn").first.is_visible()
+    except Exception:
+        return False
+
+
+ERROR_RX = re.compile(r"access denied|inadvertent problem|problem while communicating|"
+                      r"session (has )?(expired|timed out)", re.I)
+LOGIN_RX = re.compile(r"\blogin\b", re.I)
+
+
+def body_text(page) -> str:
+    try:
+        return page.evaluate("() => document.body ? document.body.innerText : ''") or ""
+    except Exception:
+        return ""
+
+
+def page_problem(page):
+    """Returns 'login' (login screen), 'error' (portal error page) or None."""
+    text = body_text(page)
+    if ERROR_RX.search(text):
+        return "login" if LOGIN_RX.search(text) else "error"
+    try:
+        pw_visible = page.locator("input[type=password]").first.is_visible()
+    except Exception:
+        pw_visible = False
+    if (pw_visible or "/services/login" in page.url) and not on_dashboard(page):
+        return "login"
+    return None
+
+
+def recover_to_dashboard(page) -> bool:
+    """If a 'Login' screen is showing, ask the user to log in. Otherwise go
+    Services > Returns > Returns Dashboard and continue."""
+    for _attempt in range(3):
+        if page_problem(page) == "login":
+            print("\n   [LOGIN NEEDED] The portal is showing a login screen (session ended, "
+                  "or someone logged in elsewhere).")
+            input("   Log in again in the browser, then press the ENTER key here...")
+            page.wait_for_timeout(2500)
+        if on_dashboard(page):
+            return True
+        print("   [RECOVER] Opening Services > Returns > Returns Dashboard ...")
+        try:
+            click_text(page, r"^\s*Services\s*$", timeout=4000)
+            click_text(page, r"^\s*Returns\s*$", timeout=4000)
+            click_text(page, r"Returns Dashboard", timeout=4000)
+            page.wait_for_load_state("load", timeout=20000)
+        except Exception:
+            pass
+        page.wait_for_timeout(3000)
+        if on_dashboard(page):
+            return True
+        try:
+            page.goto(DASHBOARD_URL)
+            page.wait_for_load_state("load", timeout=20000)
+        except Exception:
+            pass
+        page.wait_for_timeout(3000)
+        if on_dashboard(page):
+            return True
+    return False
+
+
+def ensure_dashboard(page) -> bool:
+    """Return to the Returns Dashboard (BACK button, else browser back, else recover)."""
+    if on_dashboard(page):
+        return True
+    if page_problem(page):
+        return recover_to_dashboard(page)
+    for _attempt in range(4):
+        try:
+            if not click_text(page, r"^\s*BACK\s*$", timeout=1500):
+                page.go_back()
+            page.wait_for_load_state("load", timeout=15000)
+            page.wait_for_timeout(2000)
+        except Exception:
+            pass
+        if on_dashboard(page):
+            return True
+        if page_problem(page):
+            break
+    return recover_to_dashboard(page)
+
+
+def wait_for_cards(page, seconds: int = 20) -> bool:
+    """Wait until the return cards (DOWNLOAD buttons) are on screen after SEARCH."""
+    try:
+        page.locator("button").filter(has_text=re.compile("download", re.I)).first.wait_for(
+            state="visible", timeout=seconds * 1000)
+        return True
+    except Exception:
+        return False
+
+
+def open_period(page, fy: str, month: str) -> bool:
+    """Select FY / quarter / month and click SEARCH on the Returns Dashboard.
+    If the dropdowns come up empty, reload the dashboard and try again (up to 3 tries)."""
+    for attempt in (1, 2, 3):
+        try:
+            page.wait_for_load_state("load", timeout=15000)
+            if not ensure_dashboard(page):
+                print("   [WARN] Not on the Returns Dashboard (SEARCH button not visible).")
+                return False
+            ok = set_select(page, ["fin"], fy)
+            ok = ok and set_select(page, ["quarter"], f"Quarter {QUARTER_NO[month]}",
+                                   fallback_index=QUARTER_NO[month] - 1, group=4)
+            ok = ok and set_select(page, ["mon"], month, exact=True,
+                                   fallback_index=ALL_MONTHS.index(month) % 3, group=3)
+            if ok:
+                page.locator("button.srchbtn").first.click()
+                page.wait_for_load_state("networkidle")
+                wait_for_cards(page)
+                page.wait_for_timeout(1500)
+                return True
+        except Exception as e:
+            print(f"   [WARN] Period selection failed: {str(e)[:120]}")
+        if attempt == 1:
+            print("   [RETRY] Dropdowns not ready. Reloading the page ...")
+            try:
+                page.reload()
+                page.wait_for_load_state("load", timeout=20000)
+            except Exception:
+                pass
+        elif attempt == 2:
+            print("   [RETRY] Opening the dashboard address afresh ...")
+            try:
+                page.goto(DASHBOARD_URL)
+                page.wait_for_load_state("load", timeout=20000)
+            except Exception:
+                pass
+        page.wait_for_timeout(2000)
+    return False
+
+
+def settle(page, seconds: int = 15):
+    try:
+        page.wait_for_load_state("networkidle", timeout=seconds * 1000)
+    except Exception:
+        pass
+
+
+def download_links(page):
+    """Visible 'Click here to download' links."""
+    out = []
+    for a in page.get_by_text(re.compile(r"click here to download", re.I)).all():
+        try:
+            if a.is_visible():
+                out.append(a)
+        except Exception:
+            pass
+    return out
+
+
+def fetch_links(page) -> int:
+    """Click every visible 'Click here to download' link. Returns files received."""
+    got = 0
+    n = len(download_links(page))
+    for i in range(n):
+        links = download_links(page)
+        if i >= len(links):
+            break
+        before = len(pending)
+        try:
+            links[i].click()
+        except Exception:
+            continue
+        if wait_dl(page, 25, before):
+            got += 1
+    return got
+
+
+def generate_and_fetch(page, gen_pattern: str, max_wait: int):
+    """Click a GENERATE button, then wait up to max_wait seconds for the file or a
+    'Click here to download' link. Returns None if the button was not found,
+    0 if the file is not ready yet, else the number of files received."""
+    before = len(pending)
+    if not click_text(page, gen_pattern, timeout=6000):
+        return None
+    waited = 0
+    while waited < max_wait:
+        if len(pending) > before:
+            page.wait_for_timeout(1000)
+            return len(pending) - before
+        if download_links(page):
+            got = fetch_links(page)
+            if got:
+                return got
+        page.wait_for_timeout(3000)
+        waited += 3
+    return 0
+
+
+# ---------------------------------------------------------------- actions
+# Each returns "ok", "queued", "not_ready" or "fail".
+
+H_GSTR1 = r"Details of outward supplies"
+H_GSTR2A = r"Auto Drafted details"
+H_GSTR2B = r"GSTR\s*-?\s*2B"
+H_GSTR3B = r"GSTR\s*-?\s*3B"
+
+
+def request_generation(page, heading, position, gen_pattern):
+    """Card DOWNLOAD -> click GENERATE. Does not wait for the portal (about 20 min)."""
+    c = card(page, heading, position)
+    before = len(pending)
+    if not click_text(c, r"DOWNLOAD"):
+        return "fail"
+    if wait_dl(page, 4, before):
+        return "ok"
+    settle(page)
+    n = generate_and_fetch(page, gen_pattern, 8)
+    if n is None:
+        return "fail"
+    return "ok" if n else "queued"
+
+
+def collect_ready(page, heading, position, gen_pattern):
+    """Card DOWNLOAD -> fetch the generated file.
+    The portal page only shows the GENERATE button (no links), so we press it again:
+    if the file is ready the portal serves it, otherwise it says it is still processing."""
+    c = card(page, heading, position)
+    before = len(pending)
+    if not click_text(c, r"DOWNLOAD"):
+        return "fail"
+    if wait_dl(page, 4, before):
+        return "ok"
+    settle(page)
+    page.wait_for_timeout(1500)
+    if download_links(page):
+        return "ok" if fetch_links(page) else "fail"
+    n = generate_and_fetch(page, gen_pattern, 25)
+    if n is None:
+        return "fail"
+    if n:
+        return "ok"
+    msgs = page_messages(page)
+    print(f"   [NOT READY] Portal has not served the file yet. Messages: {msgs}")
+    return "not_ready"
+
+
+def act_gstr1_json_request(page):
+    return request_generation(page, H_GSTR1, 0, r"GENERATE\s+JSON")
+
+
+def act_gstr2a_request(page):
+    return request_generation(page, H_GSTR2A, 3, r"GENERATE\s+EXCEL")
+
+
+def act_gstr1_json_collect(page):
+    return collect_ready(page, H_GSTR1, 0, r"GENERATE\s+JSON")
+
+
+def act_gstr2a_collect(page):
+    return collect_ready(page, H_GSTR2A, 3, r"GENERATE\s+EXCEL")
+
+
+def act_gstr1_pdf(page):
+    """Card VIEW -> VIEW SUMMARY (bottom of page) -> DOWNLOAD (PDF)."""
+    c = card(page, H_GSTR1, 0)
+    if not click_text(c, r"^\s*VIEW\s*$"):
+        return "fail"
+    settle(page)
+    if not click_text(page, r"VIEW\s+SUMMARY", timeout=20000):
+        return "fail"
+    settle(page)
+    for pat in (r"DOWNLOAD\s*\(?\s*PDF", r"PDF", r"^\s*DOWNLOAD\s*$"):
+        b = len(pending)
+        if click_text(page, pat, timeout=8000) and wait_dl(page, 25, b):
+            return "ok"
+    return "fail"
+
+
+def act_gstr2b(page):
+    c = card(page, H_GSTR2B, 1)
+    before = len(pending)
+    if not click_text(c, r"DOWNLOAD"):
+        return "fail"
+    if wait_dl(page, 6, before):
+        return "ok"
+    settle(page)
+    n = generate_and_fetch(page, r"GENERATE\s+EXCEL", 90)
+    if n:
+        return "ok"
+    if download_links(page):
+        return "ok" if fetch_links(page) else "fail"
+    return "fail"
+
+
+def act_gstr3b(page):
+    """Card DOWNLOAD, then any PDF/JSON button on the page that opens."""
+    c = card(page, H_GSTR3B, 2)
+    before = len(pending)
+    if not click_text(c, r"DOWNLOAD"):
+        return "fail"
+    got = 1 if wait_dl(page, 10, before) else 0
+    settle(page)
+    for pat in (r"DOWNLOAD.*PDF|PDF", r"JSON"):
+        b = len(pending)
+        if click_text(page, pat, timeout=2000) and wait_dl(page, 30, b):
+            got += 1
+    return "ok" if got >= 1 else "fail"
+
+
+GEN_STEPS = [("GSTR-1 JSON", act_gstr1_json_request), ("GSTR-2A", act_gstr2a_request)]
+DL_STEPS = [("GSTR-1 PDF", act_gstr1_pdf), ("GSTR-2B", act_gstr2b), ("GSTR-3B", act_gstr3b)]
+COLLECT_STEPS = {"GSTR-1 JSON": act_gstr1_json_collect, "GSTR-2A": act_gstr2a_collect}
+
+
+def allowed(month: str, step: str) -> bool:
+    if step not in RUN_RETURNS:
+        return False
+    if QRMP and base_ret(step) in ("GSTR-1", "GSTR-3B") and month not in QUARTER_END_MONTHS:
+        return False
+    return True
+
+
+# ---------------------------------------------------------------- main
+def main():
+    global CURRENT_MONTH
+    configure()
+    FOLDERS.update(setup_folders(BASE_DOWNLOAD_DIR))
+
+    log_path = BASE_DOWNLOAD_DIR / "download_log.csv"
+    new_log = not log_path.exists()
+    log_file = open(log_path, "a", newline="", encoding="utf-8")
+    log = csv.writer(log_file)
+    if new_log:
+        log.writerow(["time", "month", "return", "status", "files"])
+
+    def write_log(month, step, status, files):
+        log.writerow([datetime.now().isoformat(timespec="seconds"),
+                      month, step, status, "; ".join(files)])
+        log_file.flush()
+
+    def log_saved(saved, month, status):
+        for r, names in saved.items():
+            write_log(month, r, status, names)
+
+    print(f"Files will be saved to: {BASE_DOWNLOAD_DIR}\n")
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False, slow_mo=300)
+        context = browser.new_context(accept_downloads=True)
+        page = context.new_page()
+        page.on("download", lambda d: pending.append(d))
+        # downloads from any new tab/popup are captured too
+        context.on("page", lambda pg: pg.on("download", lambda d: pending.append(d)))
+
+        page.goto("https://services.gst.gov.in/services/login")
+        print("=" * 60)
+        print("ACTION REQUIRED:")
+        print("1. Log in to the GST Portal in the browser window.")
+        print("2. Go to: Services -> Returns -> Returns Dashboard.")
+        print("3. When you see the Financial Year / Period dropdowns, press ENTER here.")
+        print("=" * 60)
+        input("\nPress ENTER (the key, do not type the word) when you are on the Returns Dashboard...")
+
+        # The dashboard may have opened in another tab: use the tab that has dropdowns
+        for pg in reversed(context.pages):
+            try:
+                if pg.locator("select").count() > 0:
+                    page = pg
+                    break
+            except Exception:
+                continue
+        page.bring_to_front()
+        print(f"Using tab: {page.url}")
+
+        state = {"last_ret": "GSTR-1"}
+
+        def run_step(month, step, action, quiet_not_ready=False):
+            """Open the period, run one action, file the downloads, log the result."""
+            global CURRENT_STEP
+            CURRENT_STEP = step
+            ret = base_ret(step)
+            log_saved(collect(ret), month, "late")  # late downloads from earlier, filed by name
+            status = "fail"
+            for attempt in (1, 2):
+                status = "fail"
+                try:
+                    if not open_period(page, FINANCIAL_YEAR, month):
+                        if pause(f"Could not set period. Open the Returns Dashboard, select "
+                                 f"{FINANCIAL_YEAR} / {month} and click SEARCH yourself.",
+                                 page, f"period {month}"):
+                            write_log(month, step, "skipped", [])
+                            return "skipped"
+                        wait_for_cards(page)
+                    print(f"   {step} ...")
+                    status = action(page)
+                except Exception as e:
+                    print(f"   [ERROR] {step} {month}: {str(e)[:150]}")
+                if status == "fail" and attempt == 1 and page_problem(page):
+                    print("   [PROBLEM] Portal error or login screen. Recovering, then retrying once.")
+                    recover_to_dashboard(page)
+                    continue
+                break
+
+            saved = collect(ret)
+            files = saved.pop(ret, [])
+            log_saved(saved, month, "late")  # files that belong to another return
+
+            if status == "fail":
+                skipped = pause(f"{step} for {month}: button not found or no file received.",
+                                page, f"{step} {month}")
+                page.wait_for_timeout(4000)  # let a slow manual download finish
+                saved = collect(ret)
+                files += saved.pop(ret, [])
+                log_saved(saved, month, "late")
+                status = "skipped" if skipped else ("manual" if files else "missing")
+            state["last_ret"] = ret
+
+            if status == "not_ready" and quiet_not_ready:
+                return status
+            if status == "queued":
+                print("   Requested. Will be downloaded in phase 2.")
+            write_log(month, step, status, files)
+            return status
+
+        waiting = []  # (month, step) to collect in phase 2
+
+        # ------------------------------ phase 1
+        if MODE == 1:
+            for month in MONTHS:
+                CURRENT_MONTH = month
+                print(f"\n--- {month} {FINANCIAL_YEAR}: request + download ---")
+                for step, action in GEN_STEPS + DL_STEPS:
+                    if not allowed(month, step):
+                        continue
+                    status = run_step(month, step, action)
+                    if status == "queued" and step in COLLECT_STEPS:
+                        waiting.append((month, step))
+        else:
+            for month in MONTHS:
+                for step in COLLECT_STEPS:
+                    if allowed(month, step):
+                        waiting.append((month, step))
+
+        # ------------------------------ phase 2
+        round_no = 0
+        while waiting and round_no < MAX_ROUNDS:
+            round_no += 1
+            last_round = round_no == MAX_ROUNDS
+            print(f"\n=== Phase 2: collecting generated files (round {round_no}/{MAX_ROUNDS}), "
+                  f"{len(waiting)} item(s) ===")
+            still = []
+            for month, step in waiting:
+                CURRENT_MONTH = month
+                print(f"--- {month} ---")
+                status = run_step(month, step, COLLECT_STEPS[step], quiet_not_ready=not last_round)
+                if status == "not_ready":
+                    still.append((month, step))
+            waiting = still
+            if waiting and not last_round:
+                print(f"\n{len(waiting)} item(s) not ready yet. Waiting {RETRY_WAIT_MIN} min, then trying again. "
+                      f"(Ctrl+C to stop; the log keeps what is already saved.)")
+                page.wait_for_timeout(RETRY_WAIT_MIN * 60 * 1000)
+
+        page.wait_for_timeout(6000)  # let the last download finish before the browser closes
+        log_saved(collect(state["last_ret"]), CURRENT_MONTH, "late")
+
+        print("\nDone. Output folder:", BASE_DOWNLOAD_DIR)
+        print("Check download_log.csv for any 'missing', 'skipped', 'not_ready' or 'queued' items.")
+        input("Press ENTER to close the browser...")
+        browser.close()
+
+    log_file.close()
+
+
+if __name__ == "__main__":
+    main()
+</script>
+<script>
+try{var t=localStorage.getItem('ajith-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PY_NAME='gst_downloader_full.py', BAT_NAME='Run_GST_Downloader.bat';
+const SRC=$('#py-src').textContent;
+const BAT=['@echo off','title Audit Studio - GST Portal Downloader','echo Starting GST Portal Downloader...','python gst_downloader_full.py','pause',''].join('\r\n');
+
+function save(name,text){
+  const url=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} ta.remove(); return ok;
+}
+function flash(btn,label,ok){ const old=btn.dataset.old||btn.textContent; btn.dataset.old=old; btn.textContent=ok?label:'Copy failed, select the text by hand'; btn.classList.toggle('ok',ok);
+  clearTimeout(btn._t); btn._t=setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1800); }
+
+$('#dlPy').onclick=()=>save(PY_NAME,SRC);
+$('#dlBat').onclick=()=>save(BAT_NAME,BAT);
+$('#copyCode').onclick=async e=>flash(e.currentTarget,'Copied ✓',await copyText(SRC));
+$('#toggleSrc').onclick=e=>{
+  const d=$('#drawer'), open=d.hidden; d.hidden=!open; e.currentTarget.setAttribute('aria-expanded',open);
+  e.currentTarget.textContent=open?'Hide Source Code':'View Source Code';
+  if(open&&!$('#srcView').textContent)$('#srcView').textContent=SRC;
+};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy'); if(b) flash(b,'Copied ✓',await copyText(b.dataset.copy));
+});
+
+// progress
+const steps=$$('.step'), KEY='ajith-gst-steps';
+function paint(){
+  const n=steps.filter(s=>s.querySelector('input').checked).length;
+  steps.forEach(s=>s.classList.toggle('done',s.querySelector('input').checked));
+  $('#progText').textContent=`${n} of 6 steps done`; $('#progPct').textContent=Math.round(n/6*100)+'%'; $('#fill').style.width=(n/6*100)+'%';
+  try{localStorage.setItem(KEY,JSON.stringify(steps.map(s=>s.querySelector('input').checked)))}catch(e){}
+}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); steps.forEach((s,i)=>s.querySelector('input').checked=!!saved[i]);}catch(e){}
+steps.forEach(s=>s.querySelector('input').addEventListener('change',paint));
+$('#skipTo4').onclick=()=>{ [1,2].forEach(i=>steps[i].querySelector('input').checked=true); paint(); steps[3].scrollIntoView({behavior:'smooth',block:'start'}); };
+paint();
+</script>
+</body></html>
