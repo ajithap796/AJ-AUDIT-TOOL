@@ -114,6 +114,7 @@ kbd{padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:
 <ol><li><b>Answer the quick questions</b> in the black box: client name, financial year (FY), months, returns, QRMP status and download folder.</li><li>A browser window opens automatically. <b>Log in to the GST Portal yourself</b> (username, password and CAPTCHA).</li><li>Go to the <b>Returns Dashboard</b> and wait until the page <b>fully loads</b>.</li><li>Switch back to the black Command Prompt box and press <kbd>Enter</kbd>.</li></ol>
 <div class="call warn"><b>Hands off!</b> Do not click or touch the browser while it downloads.</div>
 <div class="call tip"><b>Pro tip</b> If the script pauses and asks for help, complete that one step by hand in the browser, then press <kbd>Enter</kbd> in the black box to continue. GSTR-1 JSON and GSTR-2A are requested first and collected at the end, because the portal takes about 20 minutes to prepare them. Everything is logged to <code>download_log.csv</code> in your save folder.</div>
+<div class="call tip"><b>Pro tip</b> If a run stops half way, start it again with the same answers and choose <b>Mode 3 (Resume)</b>. It reads <code>download_log.csv</code>, skips what is already saved, and retries the rest.</div>
 <label class="chk"><input type="checkbox"> Done</label></div></section>
 
 <h2>Troubleshooting: stuck?</h2>
@@ -131,6 +132,7 @@ kbd{padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:
 <p>This is normal. It means the GST portal changed something and the script couldn’t find a button. It won’t break anything.</p>
 <ol><li>Read the black box. It tells you which step it couldn’t do.</li><li>Do that one step by hand in the browser window. Downloads are saved automatically.</li><li>Go back to the black box and press <kbd>Enter</kbd> to continue. To skip that item instead, type <code>s</code> and press <kbd>Enter</kbd>.</li></ol>
 <div class="call warn"><b>Careful</b> Don’t close the browser or the black box while it is running.</div>
+<p>Closed it by mistake or it stopped? Run the script again and pick <b>Mode 3 (Resume)</b>. It skips what is already downloaded.</p>
 <p>At the end, open <code>download_log.csv</code> in your save folder and look for lines marked <code>missing</code>, <code>skipped</code>, <code>not_ready</code> or <code>queued</code>.</p></div></details>
 <details class="fix"><summary>Nothing is happening. Is it frozen?</summary><div>
 <p>Probably not. GSTR-1 JSON and GSTR-2A take the portal about 20 minutes to prepare. The script requests them first, finishes the other downloads, then comes back for them. If they’re not ready, it waits 3 minutes and tries again, for about 24 minutes in total.</p>
@@ -303,9 +305,11 @@ def configure():
 
     def q_mode():
         print("\nMode:")
-        print("  1 = Full: request JSON/2A, download the rest, then collect the generated files")
-        print("  2 = Collect only: download GSTR-1 JSON / GSTR-2A Excel requested in an earlier run")
-        ans["mode"] = 2 if input("Mode [1]: ").strip() == "2" else 1
+        print("  1 = Full: ignore the log, do everything")
+        print("  2 = Collect only: download GSTR-1 JSON / GSTR-2A Excel requested earlier (skips done ones)")
+        print("  3 = Resume: continue from download_log.csv, skip what is done, retry the rest")
+        pick = input("Mode [1]: ").strip()
+        ans["mode"] = int(pick) if pick in ("2", "3") else 1
 
     def q_folder():
         ans["folder"] = None
@@ -319,7 +323,7 @@ def configure():
         ("Months", q_months, lambda: ", ".join(ans["months"])),
         ("Fetch", q_fetch, lambda: ", ".join(ans["fetch"])),
         ("Quarterly filer (QRMP)", q_qrmp, lambda: "yes" if ans["qrmp"] else "no"),
-        ("Mode", q_mode, lambda: "Full" if ans["mode"] == 1 else "Collect only"),
+        ("Mode", q_mode, lambda: {1: "Full", 2: "Collect only", 3: "Resume from log"}[ans["mode"]]),
         ("Save folder", q_folder, lambda: str(ans["folder"] or default_folder())),
     ]
 
@@ -873,6 +877,42 @@ DL_STEPS = [("GSTR-1 PDF", act_gstr1_pdf), ("GSTR-2B", act_gstr2b), ("GSTR-3B", 
 COLLECT_STEPS = {"GSTR-1 JSON": act_gstr1_json_collect, "GSTR-2A": act_gstr2a_collect}
 
 
+def read_prior(log_path: Path):
+    """Latest logged status per (month, step) from an earlier run's download_log.csv."""
+    prior = {}
+    if not log_path.exists():
+        return prior
+    with open(log_path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            step = (row.get("return") or "").strip()
+            if step in STEP_NAMES:
+                prior[((row.get("month") or "").strip(), step)] = (row.get("status") or "").strip()
+    return prior
+
+
+DONE_STATUSES = ("ok", "manual")
+
+
+def file_present(month: str, step: str) -> bool:
+    """True if a non-empty file for this month and step is saved in the right folder.
+    Only file names and sizes are read; no file is opened."""
+    ret = base_ret(step)
+    prefix = f"{ret.replace('-', '')}_{FINANCIAL_YEAR}_{month}_"
+    folder = FOLDERS["GSTR-1 JSON"] if step == "GSTR-1 JSON" else FOLDERS[ret]
+    try:
+        for f in folder.iterdir():
+            if f.is_file() and f.name.startswith(prefix) and f.stat().st_size > 0:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def is_done(prior, month: str, step: str) -> bool:
+    """Done = log says ok/manual AND the file is really on disk."""
+    return prior.get((month, step)) in DONE_STATUSES and file_present(month, step)
+
+
 def allowed(month: str, step: str) -> bool:
     if step not in RUN_RETURNS:
         return False
@@ -888,6 +928,18 @@ def main():
     FOLDERS.update(setup_folders(BASE_DOWNLOAD_DIR))
 
     log_path = BASE_DOWNLOAD_DIR / "download_log.csv"
+    prior = read_prior(log_path) if MODE in (2, 3) else {}
+    if MODE in (2, 3):
+        if prior:
+            logged_done = [k for k, v in prior.items() if v in DONE_STATUSES and k[0] in MONTHS]
+            verified = [k for k in logged_done if file_present(*k)]
+            lost = [k for k in logged_done if k not in verified]
+            print(f"Log found: {len(prior)} earlier item(s). {len(verified)} done and file found on disk "
+                  f"(skipped).")
+            for m, s in lost:
+                print(f"   [RECHECK] {m} {s}: log says done but no file found, will be redone.")
+        else:
+            print("No earlier log found in this folder: nothing to skip, everything will run.")
     new_log = not log_path.exists()
     log_file = open(log_path, "a", newline="", encoding="utf-8")
     log = csv.writer(log_file)
@@ -986,20 +1038,34 @@ def main():
         waiting = []  # (month, step) to collect in phase 2
 
         # ------------------------------ phase 1
-        if MODE == 1:
+        if MODE in (1, 3):
             for month in MONTHS:
                 CURRENT_MONTH = month
                 print(f"\n--- {month} {FINANCIAL_YEAR}: request + download ---")
                 for step, action in GEN_STEPS + DL_STEPS:
                     if not allowed(month, step):
                         continue
+                    if MODE == 3:
+                        prev = prior.get((month, step))
+                        if is_done(prior, month, step):
+                            print(f"   [SKIP] {step}: already done ({prev}), file found")
+                            continue
+                        if prev in DONE_STATUSES:
+                            prev = None  # logged done but file missing: redo from scratch
+                        if step in COLLECT_STEPS and prev in ("queued", "not_ready"):
+                            # requested earlier: collect first. Pressing GENERATE (inside collect)
+                            # also re-requests the file if the portal has not served it.
+                            status = run_step(month, step, COLLECT_STEPS[step])
+                            if status == "not_ready":
+                                waiting.append((month, step))
+                            continue
                     status = run_step(month, step, action)
                     if status == "queued" and step in COLLECT_STEPS:
                         waiting.append((month, step))
         else:
             for month in MONTHS:
                 for step in COLLECT_STEPS:
-                    if allowed(month, step):
+                    if allowed(month, step) and not is_done(prior, month, step):
                         waiting.append((month, step))
 
         # ------------------------------ phase 2

@@ -36,6 +36,8 @@ NEW
     script and a Windows one-click runner. The script runs on the user's PC,
     visits only the GST portal and never reads credentials. The page itself
     makes no network requests (connect-src 'none').
+    The script has three modes: Full, Collect only, and Resume (continues from
+    download_log.csv, skipping items that are logged done and have a file on disk).
   - Dashboard cards: Audit Document Compiler, GST Portal Downloader and DSC
     Box Print Sheet (hosted at printing.bolt.host, outside this repo).
 

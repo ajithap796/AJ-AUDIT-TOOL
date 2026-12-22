@@ -30,6 +30,7 @@ runner (`Run_GST_Downloader.bat`) for Windows.
 - You log in to the GST portal yourself, including the CAPTCHA and OTP. The script never reads your credentials.
 - It uses only Python's standard library and Playwright, and visits only the GST portal. Read the source on the page before you run it.
 - If a portal button is not found, the script pauses so you can do that one step by hand.
+- If a run stops half way, run it again and choose Resume. It reads `download_log.csv` and skips what is already saved.
 - Use it only for returns you are authorised to access.
 
 ## Why
