@@ -1,4 +1,4 @@
-AJ-AUDIT-TOOL - batch 2: new design, PDF workspace hardening, GST Portal Downloader (21 Dec 2026)
+AJ-AUDIT-TOOL - batch 2: new design, PDF workspace and SBI hardening, GST Portal Downloader (21 Dec 2026)
 
 NEW LOOK
   New dashboard (index.html) and rebuilt pages for 2A/2B consolidator, AIS/TIS
@@ -30,6 +30,16 @@ WHAT CHANGED IN EACH TOOL
      - File names are escaped before display.
   4. Pdf Unlocker.html: already hardened earlier (CSP, local pdf.js). Only the
      back button was added.
+  5. SBI.html (bank statement converter)
+     - pdf.js 3.4.120, Font Awesome 6.4.0, the OCR engine and xlsx-js-style 1.2.0
+       now load from vendor/. Nothing loads from cdnjs or jsDelivr any more.
+     - Added a Content-Security-Policy. connect-src is 'self' because OCR loads
+       its own engine and English data from vendor/. Google Fonts is still
+       allowed, for fonts only.
+     - OCR is pointed at the local files. The converter's own code is unchanged.
+     - New files in vendor/: pdf3.min.js, pdf3.worker.min.js, fa.min.css,
+       fa-solid-900.woff2, fa-regular-400.woff2. pdf3 is the older classic
+       pdf.js build this page needs; the other tools use vendor/pdfjs.
 
 NEW
   - gst-portal-downloader.html: guide page, plus the downloadable Python
@@ -49,17 +59,19 @@ PAGES WITH A NO-NETWORK CSP (connect-src 'none')
   index.html, Bank statement.html, gst-2a-2b-consolidator.html,
   tax-pdf-to-excel.html, json-to-excel.html, HSM & Co Voucher Maker.html,
   gst-portal-downloader.html
-  Own-files-only CSP (connect-src 'self'): pdf-workspace.html, Pdf Unlocker.html
+  Own-files-only CSP (connect-src 'self'): pdf-workspace.html, Pdf Unlocker.html,
+  SBI.html
 
 STILL TO DO
-  - SBI.html, SBI - Copy.html and Not SBI.html load libraries from outside CDNs
-    and have no CSP. They handle bank statements, so this is the most important
-    gap. Bundle the libraries into vendor/ and add the same CSP.
+  - SBI - Copy.html and Not SBI.html are old copies of SBI.html. They still load
+    libraries from outside CDNs and have no CSP. Delete them, or apply the same
+    fix as SBI.html.
   - GST 2A Splitter.html and StickerPrint.html: no CSP, a few outside CDN
     references.
   - audit-document-compiler.html: no outside scripts and no network calls, but
     no CSP yet.
   - Still to restyle: SBI.html, HSM & Co Voucher Maker.html, and the pages above.
+    SBI.html keeps its old look for now; only its libraries and security changed.
   - Tools hosted in other repos or sites are not covered here: GST
     reconciliation, JSON to Excel and the online Unlocker (github.io), Sticker
     Print (lovable.app) and DSC Box Print Sheet (bolt.host).

@@ -2,6 +2,7 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' blob: data:; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AJ v3.3 - Advanced Bank Statement Converter</title>
     <!-- Google Fonts -->
@@ -9,11 +10,11 @@
     <!-- Prebuilt Tailwind stylesheet. Kept local so the converter still loads
          when the Tailwind Play CDN is blocked, slow, or unavailable. -->
     <link rel="stylesheet" href="output.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="vendor/fa.min.css" />
+    <script src="vendor/pdf3.min.js"></script>
+    <script src="vendor/tesseract.min.js"></script>
     <!-- xlsx-js-style to support cell styling with excel standard sheets -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="vendor/xlsx-js-style.bundle.js"></script>
     <style>
       /* Critical layout fallbacks for browsers that delay or skip Tailwind Play CDN processing. */
       .app-logo-shell {
@@ -589,7 +590,7 @@
     <script>
       // Setup web worker reference links for PDFjs processing globally immediately
       if (typeof pdfjsLib !== 'undefined') {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf3.worker.min.js';
       }
 
       // Default Bank Categories list
@@ -2301,7 +2302,12 @@
       async function getTesseractWorker() {
         if (!cachedWorker) {
           addLog("Spawning high-performance hardware-accelerated local OCR worker session...", "text-indigo-400 font-semibold");
-          cachedWorker = await Tesseract.createWorker('eng');
+          cachedWorker = await Tesseract.createWorker('eng', 1, {
+            workerPath: new URL('vendor/worker.min.js', location.href).href,
+            corePath: new URL('vendor/', location.href).href,
+            langPath: new URL('vendor', location.href).href,
+            workerBlobURL: false
+          });
         }
         return cachedWorker;
       }
