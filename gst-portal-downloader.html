@@ -63,7 +63,7 @@ kbd{padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:
 <section class="hero">
 <h1>GST Portal Auto-Downloader</h1>
 <p>Runs 100% locally on your PC. Your GST login and client data never leave your computer.</p>
-<div class="pills"><span class="pill">GSTR-1</span><span class="pill">GSTR-2A</span><span class="pill">GSTR-2B</span><span class="pill">GSTR-3B</span></div>
+<div class="pills"><span class="pill">GSTR-1</span><span class="pill">GSTR-1A</span><span class="pill">GSTR-2A</span><span class="pill">GSTR-2B</span><span class="pill">GSTR-3B</span></div>
 <div class="bar">
 <button class="btn" id="dlPy">Download Script (gst_downloader_full.py)</button>
 <button class="btn" id="dlBat">Download 1-Click Runner (Run_GST_Downloader.bat)</button>
@@ -113,7 +113,7 @@ kbd{padding:1px 7px;border-radius:6px;border:1.5px solid var(--line);background:
 <div class="cmd"><code>python gst_downloader_full.py</code><button class="copy" data-copy="python gst_downloader_full.py">Copy</button></div>
 <ol><li><b>Answer the quick questions</b> in the black box: client name, financial year (FY), months, returns, QRMP status and download folder.</li><li>A browser window opens automatically. <b>Log in to the GST Portal yourself</b> (username, password and CAPTCHA).</li><li>Go to the <b>Returns Dashboard</b> and wait until the page <b>fully loads</b>.</li><li>Switch back to the black Command Prompt box and press <kbd>Enter</kbd>.</li></ol>
 <div class="call warn"><b>Hands off!</b> Do not click or touch the browser while it downloads.</div>
-<div class="call tip"><b>Pro tip</b> If the script pauses and asks for help, complete that one step by hand in the browser, then press <kbd>Enter</kbd> in the black box to continue. GSTR-1 JSON and GSTR-2A are requested first and collected at the end, because the portal takes about 20 minutes to prepare them. Everything is logged to <code>download_log.csv</code> in your save folder.</div>
+<div class="call tip"><b>Pro tip</b> If the script pauses and asks for help, complete that one step by hand in the browser, then press <kbd>Enter</kbd> in the black box to continue. GSTR-1 JSON and GSTR-2A are requested first and collected at the end, because the portal takes about 20 minutes to prepare them. Everything is logged to <code>download_log.csv</code> in your save folder. GSTR-1A is downloaded only for months where it was filed. Otherwise the log shows <code>na</code>, which means nothing was due.</div>
 <div class="call tip"><b>Pro tip</b> If a run stops half way, start it again with the same answers and choose <b>Mode 3 (Resume)</b>. It reads <code>download_log.csv</code>, skips what is already saved, and retries the rest.</div>
 <label class="chk"><input type="checkbox"> Done</label></div></section>
 
@@ -187,13 +187,14 @@ QUARTER_END_MONTHS = {"June", "September", "December", "March"}
 DASHBOARD_URL = "https://return.gst.gov.in/returns/auth/dashboard"
 
 # menu steps -> what they do
-STEP_NAMES = ["GSTR-1 PDF", "GSTR-1 JSON", "GSTR-2A", "GSTR-2B", "GSTR-3B"]
+STEP_NAMES = ["GSTR-1 PDF", "GSTR-1 JSON", "GSTR-2A", "GSTR-2B", "GSTR-3B", "GSTR-1A"]
 STEP_HELP = {
     "GSTR-1 PDF": "GSTR-1 PDF",
     "GSTR-1 JSON": "GSTR-1 JSON (requested first, downloaded later)",
     "GSTR-2A": "GSTR-2A Excel (requested first, downloaded later)",
     "GSTR-2B": "GSTR-2B Excel",
     "GSTR-3B": "GSTR-3B",
+    "GSTR-1A": "GSTR-1A summary + consolidated summary PDFs (only when GSTR-1A is filed)",
 }
 
 # filled in by configure()
@@ -209,6 +210,7 @@ pending = []   # downloads captured by the listener, saved by collect()
 FOLDERS = {}
 CURRENT_MONTH = ""
 CURRENT_STEP = ""
+STEP_FILES = []   # files saved inside an action (so they can be logged against the step)
 
 
 # ---------------------------------------------------------------- prompts
@@ -354,7 +356,7 @@ def configure():
 
 def setup_folders(base: Path):
     folders = {}
-    for ret in ["GSTR-1", "GSTR-2A", "GSTR-2B", "GSTR-3B"]:
+    for ret in ["GSTR-1", "GSTR-1A", "GSTR-2A", "GSTR-2B", "GSTR-3B"]:
         p = base / ret
         p.mkdir(parents=True, exist_ok=True)
         folders[ret] = p
@@ -372,11 +374,14 @@ def base_ret(step: str) -> str:
 # ---------------------------------------------------------------- saving downloads
 def route_ret(filename: str, default_ret: str) -> str:
     """Which return a downloaded file belongs to, judged by its file name."""
-    m = re.search(r"GSTR[-_ ]?(1|2A|2B|3B)", filename, re.I)
-    return f"GSTR-{m.group(1).upper()}" if m else default_ret
+    m = re.search(r"GSTR[-_ ]?(1A|1|2A|2B|3B)", filename, re.I)
+    ret = f"GSTR-{m.group(1).upper()}" if m else default_ret
+    if default_ret == "GSTR-1A" and ret in ("GSTR-1", "GSTR-1A"):
+        ret = "GSTR-1A"  # the consolidated summary may be named like a plain GSTR-1 file
+    return ret
 
 
-def collect(default_ret: str):
+def collect(default_ret: str, tag: str = ""):
     """Save every captured download, filing each by the return named in its file name.
     Returns {return: [saved file names]}."""
     saved = {}
@@ -384,7 +389,7 @@ def collect(default_ret: str):
         dl = pending.pop(0)
         name = dl.suggested_filename
         ret = route_ret(name, default_ret)
-        prefix = f"{ret.replace('-', '')}_{FINANCIAL_YEAR}_{CURRENT_MONTH}"
+        prefix = f"{ret.replace('-', '')}_{FINANCIAL_YEAR}_{CURRENT_MONTH}" + (f"_{tag}" if tag else "")
         ext = Path(name).suffix.lower()
         # the portal delivers GSTR-1 JSON as a .zip (a plain .json is handled the same way)
         is_json = ret == "GSTR-1" and ext in (".zip", ".json")
@@ -834,11 +839,43 @@ def act_gstr1_pdf(page):
     if not click_text(page, r"VIEW\s+SUMMARY", timeout=20000):
         return "fail"
     settle(page)
-    for pat in (r"DOWNLOAD\s*\(?\s*PDF", r"PDF", r"^\s*DOWNLOAD\s*$"):
+    for pat in (r"DOWNLOAD\s*\(\s*PDF\s*\)",
+                r"DOWNLOAD\s+GSTR\s*-?\s*1\s+SUMMARY",
+                r"^(?!.*(CONSOLIDATED|1A)).*PDF",
+                r"^\s*DOWNLOAD\s*$"):
         b = len(pending)
         if click_text(page, pat, timeout=8000) and wait_dl(page, 25, b):
             return "ok"
     return "fail"
+
+
+def act_gstr1a(page):
+    """GSTR-1A card: VIEW GSTR-1A -> VIEW SUMMARY -> download BOTH PDFs
+    (GSTR-1A summary and consolidated summary).
+    Returns 'na' when GSTR-1A is not filed for the month (not required)."""
+    btn = page.get_by_role("button", name=re.compile(r"VIEW\s+GSTR\s*-?\s*1A", re.I)).first
+    try:
+        btn.wait_for(state="visible", timeout=4000)
+        available = btn.is_enabled()
+    except Exception:
+        available = False
+    if not available:
+        print("   [N/A] GSTR-1A is not filed for this month (not required).")
+        return "na"
+    btn.click()
+    settle(page)
+    if not click_text(page, r"VIEW\s+SUMMARY", timeout=20000):
+        return "fail"
+    settle(page)
+    got = 0
+    for tag, pat in (("summary", r"DOWNLOAD\s+GSTR\s*-?\s*1A\s+SUMMARY"),
+                     ("consolidated", r"DOWNLOAD\s+CONSOLIDATED\s+SUMMARY")):
+        b = len(pending)
+        if click_text(page, pat, timeout=10000) and wait_dl(page, 25, b):
+            for names in collect("GSTR-1A", tag=tag).values():
+                STEP_FILES.extend(names)
+            got += 1
+    return "ok" if got == 2 else ("partial" if got == 1 else "fail")
 
 
 def act_gstr2b(page):
@@ -873,7 +910,8 @@ def act_gstr3b(page):
 
 
 GEN_STEPS = [("GSTR-1 JSON", act_gstr1_json_request), ("GSTR-2A", act_gstr2a_request)]
-DL_STEPS = [("GSTR-1 PDF", act_gstr1_pdf), ("GSTR-2B", act_gstr2b), ("GSTR-3B", act_gstr3b)]
+DL_STEPS = [("GSTR-1 PDF", act_gstr1_pdf), ("GSTR-1A", act_gstr1a),
+            ("GSTR-2B", act_gstr2b), ("GSTR-3B", act_gstr3b)]
 COLLECT_STEPS = {"GSTR-1 JSON": act_gstr1_json_collect, "GSTR-2A": act_gstr2a_collect}
 
 
@@ -909,14 +947,18 @@ def file_present(month: str, step: str) -> bool:
 
 
 def is_done(prior, month: str, step: str) -> bool:
-    """Done = log says ok/manual AND the file is really on disk."""
-    return prior.get((month, step)) in DONE_STATUSES and file_present(month, step)
+    """Done = log says ok/manual AND the file is really on disk.
+    'na' (GSTR-1A not filed that month) is done: there is nothing to download."""
+    status = prior.get((month, step))
+    if status == "na":
+        return True
+    return status in DONE_STATUSES and file_present(month, step)
 
 
 def allowed(month: str, step: str) -> bool:
     if step not in RUN_RETURNS:
         return False
-    if QRMP and base_ret(step) in ("GSTR-1", "GSTR-3B") and month not in QUARTER_END_MONTHS:
+    if QRMP and base_ret(step) in ("GSTR-1", "GSTR-1A", "GSTR-3B") and month not in QUARTER_END_MONTHS:
         return False
     return True
 
@@ -931,8 +973,8 @@ def main():
     prior = read_prior(log_path) if MODE in (2, 3) else {}
     if MODE in (2, 3):
         if prior:
-            logged_done = [k for k, v in prior.items() if v in DONE_STATUSES and k[0] in MONTHS]
-            verified = [k for k in logged_done if file_present(*k)]
+            logged_done = [k for k, v in prior.items() if (v in DONE_STATUSES or v == "na") and k[0] in MONTHS]
+            verified = [k for k in logged_done if is_done(prior, *k)]
             lost = [k for k in logged_done if k not in verified]
             print(f"Log found: {len(prior)} earlier item(s). {len(verified)} done and file found on disk "
                   f"(skipped).")
@@ -995,6 +1037,7 @@ def main():
             log_saved(collect(ret), month, "late")  # late downloads from earlier, filed by name
             status = "fail"
             for attempt in (1, 2):
+                STEP_FILES.clear()
                 status = "fail"
                 try:
                     if not open_period(page, FINANCIAL_YEAR, month):
@@ -1015,7 +1058,7 @@ def main():
                 break
 
             saved = collect(ret)
-            files = saved.pop(ret, [])
+            files = saved.pop(ret, []) + list(STEP_FILES)
             log_saved(saved, month, "late")  # files that belong to another return
 
             if status == "fail":
@@ -1027,6 +1070,8 @@ def main():
                 log_saved(saved, month, "late")
                 status = "skipped" if skipped else ("manual" if files else "missing")
             state["last_ret"] = ret
+            if status == "partial":
+                print("   [PARTIAL] Only some of the expected files were received; will be retried in Resume mode.")
 
             if status == "not_ready" and quiet_not_ready:
                 return status
@@ -1048,7 +1093,7 @@ def main():
                     if MODE == 3:
                         prev = prior.get((month, step))
                         if is_done(prior, month, step):
-                            print(f"   [SKIP] {step}: already done ({prev}), file found")
+                            print(f"   [SKIP] {step}: already done ({prev})")
                             continue
                         if prev in DONE_STATUSES:
                             prev = None  # logged done but file missing: redo from scratch

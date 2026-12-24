@@ -48,6 +48,8 @@ NEW
     makes no network requests (connect-src 'none').
     The script has three modes: Full, Collect only, and Resume (continues from
     download_log.csv, skipping items that are logged done and have a file on disk).
+    Also downloads GSTR-1A (summary and consolidated summary PDFs) when it was
+    filed for the month. Months with no GSTR-1A are logged as na and skipped.
   - Dashboard cards: Audit Document Compiler, GST Portal Downloader and DSC
     Box Print Sheet (hosted at printing.bolt.host, outside this repo).
 

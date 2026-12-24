@@ -18,7 +18,7 @@ suggests the right tool from the file type (only the file name is looked at).
 - PDF workspace: merge, split, organise, remove, rotate, compress and OCR, including searchable PDFs. OCR runs on your device with a bundled English engine
 - PDF unlocker
 - Audit Document Compiler: build one client file from a statutory checklist, attach PDFs and images, add a cover page and index, then compile and print (drafts stay in your browser)
-- GST Portal Downloader: a Python script that downloads GSTR-1, 2A, 2B and 3B from the GST portal (see below)
+- GST Portal Downloader: a Python script that downloads GSTR-1, 1A, 2A, 2B and 3B from the GST portal (see below)
 - Voucher maker, sticker print, DSC box print sheet and other practice tools
 
 ## GST Portal Downloader
@@ -29,6 +29,7 @@ runner (`Run_GST_Downloader.bat`) for Windows.
 - Runs on your own PC with Python and Playwright. A clean Chromium browser (about 150 MB) is installed once.
 - You log in to the GST portal yourself, including the CAPTCHA and OTP. The script never reads your credentials.
 - It uses only Python's standard library and Playwright, and visits only the GST portal. Read the source on the page before you run it.
+- GSTR-1A (summary and consolidated summary PDFs) is downloaded only for months where it was filed.
 - If a portal button is not found, the script pauses so you can do that one step by hand.
 - If a run stops half way, run it again and choose Resume. It reads `download_log.csv` and skips what is already saved.
 - Use it only for returns you are authorised to access.
